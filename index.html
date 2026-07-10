@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alli Rubin — The Product Book</title>
+<style>
+:root{
+  --bg:#0d1117; --surface:#161b26; --surface2:#1f2633; --surface3:#28303f;
+  --line:#2f3849; --text:#f2f5fa; --muted:#8b97ad;
+  --amber:#ffb020; --amber2:#ffc94d; --teal:#1fd1b0; --live:#25d366; --chip:#ff4d6d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+
+.appbar{position:sticky;top:0;z-index:60;background:#0a0e15;border-bottom:1px solid var(--line)}
+.appbar-top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;max-width:1080px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;letter-spacing:-.3px}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--amber),var(--teal));display:flex;align-items:center;justify-content:center;color:#0a0e15;font-weight:900;overflow:hidden}
+.logo .mark img{width:100%;height:100%;object-fit:cover}
+.logo small{display:block;font-size:.62rem;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+/* Balance-style contact button */
+.balance{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 14px;cursor:pointer;text-decoration:none;transition:transform .12s}
+.balance:hover{transform:translateY(-1px);border-color:var(--amber)}
+.balance .bwrap{text-align:right;line-height:1.1}
+.balance .blabel{font-size:.56rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.balance .bval{font-size:.95rem;font-weight:800;color:var(--teal)}
+.balance .bval-short{display:none}
+.balance .bbtn{background:var(--amber);color:#0a0e15;font-weight:800;font-size:.76rem;padding:7px 12px;border-radius:7px}
+
+.pills{display:flex;gap:8px;padding:10px 18px;max-width:1080px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{white-space:nowrap;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:.82rem;font-weight:700;padding:8px 16px;border-radius:99px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:7px}
+.pill:hover{color:var(--text)}
+.pill.on{background:var(--amber);color:#0a0e15;border-color:var(--amber)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+/* Promo carousel */
+.promos{display:flex;gap:12px;overflow-x:auto;padding:18px 18px 6px;max-width:1080px;margin:0 auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+.promos::-webkit-scrollbar{display:none}
+.promo{min-width:300px;width:300px;height:180px;scroll-snap-align:start;background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.promo:hover{transform:translateY(-2px);border-color:var(--amber)}
+.promo img{width:100%;height:100%;object-fit:cover;display:block}
+.promo .boost{position:absolute;top:12px;left:12px;z-index:2;background:var(--chip);color:#fff;font-size:.6rem;font-weight:800;padding:3px 9px;border-radius:6px;letter-spacing:.5px}
+.promo .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;background:linear-gradient(to top,rgba(5,8,13,.92),transparent);padding:22px 14px 12px}
+.promo .cap .tag{font-size:.6rem;font-weight:800;letter-spacing:1px;color:var(--amber);text-transform:uppercase}
+.promo .cap h4{font-size:.95rem;margin-top:2px;color:#fff}
+.promo.img-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-style:dashed;padding:16px}
+.promo.img-slot .tag{font-size:.62rem;font-weight:800;letter-spacing:1px;color:var(--amber);text-transform:uppercase}
+.promo.img-slot h4{font-size:.98rem;margin:6px 0 4px;color:#fff}
+.promo.img-slot p{font-size:.78rem;color:var(--muted)}
+.promo-dots{display:flex;gap:6px;justify-content:center;padding:8px 0 0}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--surface3)}
+.pdot.on{background:var(--amber)}
+
+.view{display:none;padding:14px 0 40px}
+.view.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vhead{padding:16px 0 4px}
+.vhead h2{font-size:1.4rem;font-weight:800}
+.vhead p{color:var(--muted);font-size:.88rem}
+
+/* Featured brands strip */
+.brands{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 4px}
+.brandchip{flex:1;min-width:130px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;transition:transform .12s,border-color .15s}
+.brandchip:hover{transform:translateY(-2px);border-color:var(--amber)}
+.brandchip .blogo{height:52px;display:flex;align-items:center;justify-content:center;width:100%;background:#0a0e15;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.brandchip .blogo img{max-height:34px;max-width:140px;object-fit:contain}
+.brandchip .blogo.lighttile{background:#fff;border-color:#e2e6ee}
+.brandchip .bname{font-weight:800;font-size:.95rem}
+.brandchip .brole{font-size:.72rem;color:var(--muted)}
+
+.catbar{display:flex;align-items:center;gap:10px;margin:22px 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.catbar .cicon{width:30px;height:30px;border-radius:7px;background:#0a0e15;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.9rem;overflow:hidden;padding:4px}
+.catbar .cicon img{max-width:100%;max-height:100%;object-fit:contain}
+.catbar .cicon.lighttile{background:#fff;border-color:#e2e6ee}
+.catbar h3{font-size:1rem;font-weight:800;letter-spacing:.2px}
+.catbar .count{margin-left:auto;font-size:.72rem;color:var(--muted);background:var(--surface2);padding:3px 9px;border-radius:99px}
+
+/* Event list (Top Events + market lists) */
+.evlist{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.evrow{display:flex;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.evrow:last-child{border-bottom:none}
+.evrow:hover{background:var(--surface2)}
+.evrow .evicon{width:38px;height:38px;border-radius:9px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.evrow .evmid{flex:1;min-width:0}
+.evrow .evmid h4{font-size:.98rem;font-weight:700}
+.evrow .evmid .evsub{font-size:.78rem;color:var(--muted)}
+.evrow .evodd{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:8px 12px;text-align:center;min-width:76px}
+.evrow:hover .evodd{border-color:var(--teal)}
+.evrow .evodd .eol{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.evrow .evodd .eov{font-size:.98rem;font-weight:800;color:var(--amber)}
+.evrow .goarrow{color:var(--muted);font-size:1.3rem;flex-shrink:0}
+
+/* Market card (in Experience) */
+.market{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.market:hover{border-color:var(--amber)}
+.market.flash{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.25)}
+.market-head{padding:15px 18px}
+.market-top{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.status{font-size:.6rem;font-weight:800;letter-spacing:.5px;padding:3px 8px;border-radius:5px;text-transform:uppercase}
+.status.live{background:rgba(37,211,102,.15);color:var(--live)}
+.status.live::before{content:'●';margin-right:4px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.3}}
+.status.feat{background:rgba(255,176,32,.15);color:var(--amber)}
+.status.settled{background:rgba(139,151,173,.15);color:var(--muted)}
+.market-top .when{margin-left:auto;font-size:.74rem;color:var(--muted)}
+.market-head h4{font-size:1.05rem;font-weight:700}
+.market-head .desc{font-size:.86rem;color:var(--muted);margin-top:5px}
+.odds{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.odd{flex:1;min-width:100px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center;transition:all .15s}
+.odd:hover{background:var(--surface3);border-color:var(--teal)}
+.odd .ol{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.odd .ov{font-size:1.08rem;font-weight:800;color:var(--teal)}
+.odd.amber .ov{color:var(--amber)}
+.mkt-more{width:100%;background:var(--surface2);border:none;border-top:1px solid var(--line);color:var(--amber);font-weight:700;font-size:.8rem;padding:11px;cursor:pointer}
+.mkt-more:hover{background:var(--surface3)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(5,8,13,.82);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.on{display:flex;animation:fade .25s ease}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto}
+.modal-head{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:18px 22px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;z-index:2}
+.modal-head .mco{font-size:.7rem;color:var(--amber);font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.modal-head h3{font-size:1.15rem;font-weight:800;margin-top:2px}
+.modal-close{background:var(--surface3);border:none;color:var(--text);width:32px;height:32px;border-radius:8px;font-size:1.1rem;cursor:pointer;flex-shrink:0}
+.modal-body{padding:20px 22px}
+.modal-body .odds{margin:0 0 16px}
+.modal-body .lbl{font-size:.66rem;font-weight:800;color:var(--amber);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 4px}
+.modal-body .lbl:first-child{margin-top:0}
+.modal-body p{font-size:.92rem;color:var(--text);opacity:.9;margin-bottom:6px}
+.modal-body ul{margin:6px 0 6px 18px}
+.modal-body li{font-size:.9rem;color:var(--text);opacity:.9;margin-bottom:5px}
+
+/* Skills */
+.skilllist{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.skillrow{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.skillrow:last-child{border-bottom:none}
+.skillrow .sk-ic{width:34px;height:34px;border-radius:8px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.skillrow .sk-mid{flex:1;min-width:0}
+.skillrow .sk-mid h4{font-size:.92rem;font-weight:700}
+.skillrow .sk-mid .sk-sub{font-size:.74rem;color:var(--muted)}
+.skillrow .sk-odd{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 13px;text-align:center;min-width:60px}
+.skillrow .sk-odd .sv{font-size:1rem;font-weight:800;color:var(--amber)}
+
+/* Profile */
+.profile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:12px}
+.profile .row{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.avatar{width:74px;height:74px;border-radius:16px;background:linear-gradient(135deg,var(--amber),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:900;color:#0a0e15;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile h3{font-size:1.2rem}
+.profile .tagline{color:var(--muted);font-size:.85rem}
+.profile p.bio{font-size:.9rem;color:var(--text);opacity:.9;margin-top:6px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media(max-width:640px){.chips{grid-template-columns:1fr}}
+.pchip{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:14px}
+.pchip .emo{font-size:1.4rem}
+.pchip h5{font-size:.9rem;margin:5px 0 2px}
+.pchip p{font-size:.8rem;color:var(--muted)}
+.cta-box{background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:32px;text-align:center;margin-top:16px}
+.cta-box h2{font-size:1.5rem;margin-bottom:8px}
+.cta-box p{color:var(--muted);margin-bottom:18px;font-size:.9rem}
+.cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{padding:11px 20px;border-radius:9px;font-weight:800;font-size:.85rem;text-decoration:none;cursor:pointer;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn-a{background:var(--amber);color:#0a0e15}
+.btn-b{background:var(--surface3);color:var(--text);border:1px solid var(--line)}
+.editnote{background:var(--surface2);border:1px dashed var(--amber);border-radius:10px;padding:12px 15px;font-size:.8rem;color:var(--muted);margin-top:18px}
+
+/* Build story */
+.buildstory{background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:16px}
+.buildstory .bstop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:12px}
+.buildstory .bsbadge{background:rgba(31,209,176,.15);color:var(--teal);font-size:.6rem;font-weight:800;letter-spacing:.5px;padding:5px 10px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+.buildstory h3{font-size:1.15rem;font-weight:800}
+.buildstory p{font-size:.88rem;color:var(--text);opacity:.9;margin-bottom:8px}
+.buildstory .bstack{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.buildstory .btag{background:var(--surface3);border:1px solid var(--line);color:var(--muted);font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:99px}
+
+/* Changelog */
+.changelog{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:16px}
+.changelog h3{font-size:1.1rem;font-weight:800;margin-bottom:4px}
+.changelog .clsub{font-size:.82rem;color:var(--muted);margin-bottom:16px}
+.clrow{display:flex;gap:14px;padding:0 0 16px;position:relative}
+.clrow:last-child{padding-bottom:0}
+.clrow .clver{flex-shrink:0;width:52px;text-align:right;font-size:.8rem;font-weight:800;color:var(--amber)}
+.clrow .cldot{flex-shrink:0;width:12px;display:flex;justify-content:center;position:relative}
+.clrow .cldot::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--teal);margin-top:4px;z-index:2}
+.clrow:not(:last-child) .cldot::after{content:'';position:absolute;top:8px;bottom:-16px;width:2px;background:var(--line)}
+.clrow .clbody{flex:1;min-width:0}
+.clrow .clbody h5{font-size:.86rem;font-weight:700;margin-bottom:2px}
+.clrow .clbody .cldate{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.clrow .clbody p{font-size:.82rem;color:var(--muted)}
+
+/* Odds count-up on load: green flash on the tile + the number */
+.odd.flashup,.evodd.flashup,.sk-odd.flashup{animation:flashUp .7s ease}
+@keyframes flashUp{0%{background:rgba(37,211,102,.28)}100%{background:var(--surface2)}}
+.odd.flashup .ov,.evodd.flashup .eov,.sk-odd.flashup .sv{animation:numGreen .7s ease}
+@keyframes numGreen{0%,45%{color:var(--live)}100%{}}
+
+/* Bettable tiles */
+.odd.bettable{cursor:pointer;position:relative}
+.odd.bettable::after{content:'+';position:absolute;top:5px;right:7px;font-size:.8rem;font-weight:800;color:var(--muted);line-height:1;transition:all .15s}
+.odd.bettable:hover{border-color:var(--amber)}
+.odd.bettable:hover::after{color:var(--amber)}
+.odd.picked{border-color:var(--amber);background:rgba(255,176,32,.12)}
+.odd.picked::after{content:'✓';color:#0a0e15;background:var(--amber);width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;top:5px;right:5px}
+
+/* Bet slip floating button */
+.betfab{position:fixed;right:18px;bottom:18px;z-index:90;background:var(--amber);color:#0a0e15;border:none;border-radius:99px;padding:13px 20px;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;align-items:center;gap:9px;transition:transform .12s}
+.betfab:hover{transform:translateY(-2px)}
+.betfab.show{display:flex;animation:fabpop .3s ease}
+@keyframes fabpop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.betfab .fabcount{background:#0a0e15;color:var(--amber);font-size:.78rem;min-width:22px;height:22px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+
+/* Bet slip panel */
+.bsheet-bg{position:fixed;inset:0;background:rgba(5,8,13,.6);backdrop-filter:blur(3px);z-index:95;display:none}
+.bsheet-bg.on{display:block;animation:fade .2s ease}
+.betslip{position:fixed;right:18px;bottom:18px;z-index:96;width:380px;max-width:calc(100vw - 36px);background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;flex-direction:column;max-height:80vh;overflow:hidden}
+.betslip.on{display:flex;animation:sheetup .28s ease}
+@keyframes sheetup{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.bsl-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bsl-head .bsl-tt{font-size:1rem;font-weight:800}
+.bsl-head .bsl-tt small{display:block;font-size:.68rem;color:var(--amber);font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.bsl-head .bsl-x{background:var(--surface3);border:none;color:var(--text);width:30px;height:30px;border-radius:8px;font-size:1.35rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding-bottom:5px}
+.bsl-head .bsl-x:hover{background:var(--line)}
+.bsl-list{overflow-y:auto;padding:10px 12px;flex:1}
+.bsl-empty{text-align:center;color:var(--muted);font-size:.85rem;padding:34px 18px}
+.bsl-empty .be{font-size:1.8rem;display:block;margin-bottom:8px}
+.bsl-leg{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.bsl-leg .bsl-legmid{flex:1;min-width:0}
+.bsl-leg .bsl-mk{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.bsl-leg .bsl-pick{font-size:.9rem;font-weight:800;color:var(--text);margin:1px 0 3px}
+.bsl-leg .bsl-pick .pv{color:var(--teal)}
+.bsl-leg .bsl-why{font-size:.78rem;color:var(--muted);line-height:1.35}
+.bsl-leg .bsl-rm{background:none;border:none;color:var(--muted);font-size:1rem;cursor:pointer;flex-shrink:0;padding:2px 4px;border-radius:6px}
+.bsl-leg .bsl-rm:hover{color:var(--chip);background:var(--surface3)}
+.bsl-foot{border-top:1px solid var(--line);padding:14px 16px}
+.bsl-payout{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px}
+.bsl-payout .pl{color:var(--muted)}
+.bsl-payout .pr{font-weight:800;color:var(--text)}
+.bsl-payout.big .pr{color:var(--teal)}
+.bsl-actions{display:flex;gap:9px;margin-top:12px}
+.bsl-clear{background:var(--surface3);border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:.82rem;padding:11px 14px;border-radius:9px;cursor:pointer}
+.bsl-clear:hover{color:var(--text)}
+.bsl-place{flex:1;background:var(--amber);border:none;color:#0a0e15;font-weight:800;font-size:.9rem;padding:11px;border-radius:9px;cursor:pointer;text-align:center;transition:transform .12s}
+.bsl-place:hover{transform:translateY(-1px)}
+.bsl-place:disabled{opacity:.4;cursor:not-allowed;transform:none}
+@media(max-width:640px){
+  .betslip{left:0;right:0;bottom:0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:82vh;padding-bottom:env(safe-area-inset-bottom)}
+}
+
+footer{text-align:center;padding:26px;color:var(--muted);font-size:.76rem}
+
+/* ===================== MOBILE ===================== */
+@media(max-width:640px){
+  body{padding-bottom:80px}
+  .wrap{padding:0 14px}
+  .appbar-top{padding:10px 14px;gap:10px}
+  .logo{font-size:1rem;gap:8px;min-width:0}
+  .logo .mark{width:30px;height:30px;flex-shrink:0}
+  /* Keep the full name visible — shrink the balance instead */
+  .balance{padding:5px 6px 5px 10px;gap:7px;flex-shrink:0}
+  .balance .bval-full{display:none}
+  .balance .bval-short{display:inline;font-size:.9rem}
+  .balance .bbtn{font-size:.7rem;padding:6px 9px}
+  .pills{padding:8px 14px;gap:6px}
+  .pill{font-size:.78rem;padding:7px 13px}
+
+  .promos{padding:14px 14px 6px}
+  .promo{min-width:82vw;width:82vw;height:168px}
+
+  .vhead{padding:14px 0 2px}
+  .vhead h2{font-size:1.2rem}
+  .catbar{margin:18px 0 10px}
+  .catbar h3{font-size:.9rem}
+  .catbar .count{font-size:.66rem}
+
+  /* Show odds on the Top Events rows too (they were hidden) */
+  .evrow{padding:13px 14px;gap:10px}
+  .evrow .evicon{width:34px;height:34px;font-size:1rem}
+  .evrow .evmid h4{font-size:.92rem}
+  .evrow .evmid .evsub{font-size:.72rem}
+  .evrow .evodd{min-width:62px;padding:6px 9px}
+  .evrow .goarrow{display:none}
+
+  /* Market cards */
+  .market-head{padding:14px 15px}
+  .market-head h4{font-size:1rem}
+  .market-head .desc{font-size:.82rem}
+  /* Two odds per row, evenly sized, so tiles never look broken */
+  .odds{gap:7px}
+  .odd{flex:1 1 calc(50% - 4px);min-width:0}
+  .odd .ol{font-size:.6rem}
+  .odd .ov{font-size:1rem}
+
+  /* Modal goes near-fullscreen and comfy to read */
+  .modal-bg{padding:0;align-items:flex-end}
+  .modal{max-height:92vh;border-radius:16px 16px 0 0}
+  .modal-head{padding:16px 18px}
+  .modal-head h3{font-size:1.05rem}
+  .modal-body{padding:18px}
+
+  /* Skills rows */
+  .skillrow{padding:12px 14px;gap:11px}
+  .skillrow .sk-mid h4{font-size:.86rem}
+
+  /* Profile */
+  .profile{padding:18px}
+  .cta-box{padding:24px 18px}
+  .cta-box h2{font-size:1.3rem}
+  .buildstory,.changelog{padding:18px}
+  .clrow .clver{width:42px;font-size:.74rem}
+
+  /* Give the bet-slip FAB room above thumbs */
+  .betfab{right:14px;bottom:14px;padding:12px 18px}
+}
+@media(max-width:380px){
+  /* Very small phones: stack odds full-width for legibility */
+  .odd{flex:1 1 100%}
+  .balance .blabel{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div class="appbar-top">
+    <div class="logo"><div class="mark" id="logoMark"><img src="headshot.png" alt="Alli Rubin" onerror="this.parentElement.textContent='AR'"></div><div>Alli Rubin<small>The Product Book</small></div></div>
+    <a class="balance" href="mailto:allison.rubin@comcast.net?subject=Let's talk product">
+      <div class="bwrap"><div class="blabel">Balance</div><div class="bval"><span class="bval-full">$1,000,000.00</span><span class="bval-short">$1M</span></div></div>
+      <div class="bbtn">Cash Out</div>
+    </a>
+  </div>
+  <div class="pills">
+    <div class="pill on" onclick="nav(0,this)">🔥 Top Events</div>
+    <div class="pill" onclick="nav(1,this)">💼 Experience</div>
+    <div class="pill" onclick="nav(2,this)">🎓 Education</div>
+    <div class="pill" onclick="nav(3,this)">📊 Skills</div>
+    <div class="pill" onclick="nav(4,this)">👤 Profile</div>
+  </div>
+</div>
+
+<!-- PROMO CAROUSEL — 3 slots for custom images -->
+<div class="promos" id="promos">
+  <div class="promo" onclick="openImg('promo1.png','Entain — Young Leader of the Year (Shortlisted)')">
+    <div class="boost">SHORTLISTED</div>
+    <img src="promo1.png" alt="Entain Young Leader of the Year shortlist" onerror="this.parentElement.classList.add('img-slot');this.parentElement.innerHTML='&lt;div class=&quot;tag&quot;&gt;Promo 1&lt;/div&gt;&lt;h4&gt;🏆 Young Leader of the Year&lt;/h4&gt;&lt;p&gt;Save promo1.png in folder&lt;/p&gt;'">
+    <div class="cap"><div class="tag">Entain · WIG Diversity Awards</div><h4>Young Leader of the Year — Shortlisted</h4></div>
+  </div>
+  <div class="promo" onclick="openImg('promo2.png','Xpoint — B2B Excellence (Shortlisted)')">
+    <div class="boost">SHORTLISTED</div>
+    <img src="promo2.png" alt="Xpoint B2B Excellence shortlist" onerror="this.parentElement.classList.add('img-slot');this.parentElement.innerHTML='&lt;div class=&quot;tag&quot;&gt;Promo 2&lt;/div&gt;&lt;h4&gt;🥈 B2B Excellence&lt;/h4&gt;&lt;p&gt;Save promo2.png in folder&lt;/p&gt;'">
+    <div class="cap"><div class="tag">Xpoint · WIG Awards</div><h4>B2B Excellence — Shortlisted</h4></div>
+  </div>
+  <div class="promo" onclick="openImg('promo3.png','Customer Centric Trailblazer — Quantum Metric')">
+    <div class="boost">WINNER</div>
+    <img src="promo3.png" alt="Customer Centric Trailblazer award" onerror="this.parentElement.classList.add('img-slot');this.parentElement.innerHTML='&lt;div class=&quot;tag&quot;&gt;Promo 3&lt;/div&gt;&lt;h4&gt;⭐ Customer Centric Trailblazer&lt;/h4&gt;&lt;p&gt;Save promo3.png in folder&lt;/p&gt;'">
+    <div class="cap"><div class="tag">Quantum Metric</div><h4>Customer Centric Trailblazer — Winner</h4></div>
+  </div>
+</div>
+<div class="promo-dots"><span class="pdot on"></span><span class="pdot"></span><span class="pdot"></span></div>
+
+<div class="wrap">
+
+<!-- ================= TOP EVENTS ================= -->
+<div class="view on" id="v0">
+  <div class="vhead"><h2>Top Events</h2></div>
+  <div class="catbar"><div class="cicon">🔥</div><h3>Featured Markets</h3><span class="count">4 events</span></div>
+  <div class="evlist">
+    <div class="evrow" onclick="goEvent('mk-sp')">
+      <div class="evicon">⚡</div>
+      <div class="evmid"><h4>Speed &amp; Performance</h4><div class="evsub">Entain · Director, US Markets Growth</div></div>
+      <div class="evodd"><div class="eol">LCP</div><div class="eov">+53%</div></div>
+      <div class="goarrow">›</div>
+    </div>
+    <div class="evrow" onclick="goEvent('mk-0to1')">
+      <div class="evicon">🚀</div>
+      <div class="evmid"><h4>0→1 Product Launch</h4><div class="evsub">Xpoint · Senior Product Manager</div></div>
+      <div class="evodd"><div class="eol">Scale</div><div class="eov">0→15+</div></div>
+      <div class="goarrow">›</div>
+    </div>
+    <div class="evrow" onclick="goEvent('mk-si')">
+      <div class="evicon">🎯</div>
+      <div class="evmid"><h4>Strategic Initiatives</h4><div class="evsub">Entain · Director, US Markets Growth</div></div>
+      <div class="evodd"><div class="eol">Squads</div><div class="eov">~20</div></div>
+      <div class="goarrow">›</div>
+    </div>
+    <div class="evrow" onclick="goEvent('mk-conv')">
+      <div class="evicon">📈</div>
+      <div class="evmid"><h4>Conversion Optimization</h4><div class="evsub">FanDuel · Optimization &amp; Experimentation</div></div>
+      <div class="evodd"><div class="eol">Lift</div><div class="eov">+3%</div></div>
+      <div class="goarrow">›</div>
+    </div>
+  </div>
+
+  <div class="catbar"><div class="cicon">🏢</div><h3>Featured Brands</h3><span class="count">4</span></div>
+  <div class="brands">
+    <div class="brandchip" onclick="goEvent('mk-sp')"><div class="blogo"><img src="entain1.png" alt="Entain" onerror="this.replaceWith('🎰')"></div><div class="bname">Entain</div><div class="brole">Director, US Growth</div></div>
+    <div class="brandchip" onclick="goEvent('mk-0to1')"><div class="blogo"><img src="xpoint1.png" alt="Xpoint" onerror="this.replaceWith('📍')"></div><div class="bname">Xpoint</div><div class="brole">Sr PM → BD</div></div>
+    <div class="brandchip" onclick="goEvent('mk-conv')"><div class="blogo"><img src="fanduel1.png" alt="FanDuel" onerror="this.replaceWith('🏈')"></div><div class="bname">FanDuel</div><div class="brole">Product Manager</div></div>
+    <div class="brandchip" onclick="goEvent('mk-lehigh')"><div class="blogo"><img src="lehigh1.png" alt="Lehigh" onerror="this.replaceWith('🎓')"></div><div class="bname">Lehigh</div><div class="brole">B.S. IBE Honors</div></div>
+  </div>
+</div>
+
+<!-- ================= EXPERIENCE ================= -->
+<div class="view" id="v1">
+  <div class="vhead"><h2>Experience</h2></div>
+
+  <!-- ENTAIN -->
+  <div class="catbar"><div class="cicon"><img src="entain1.png" alt="" onerror="this.parentElement.textContent='🎰'"></div><h3>Entain — Director, US Markets Growth</h3><span class="count">2025–26</span></div>
+
+  <div class="market" id="mk-sp">
+    <div class="market-head">
+      <div class="market-top"><span class="status live">Live</span><span class="when">BetMGM JV</span></div>
+      <h4>⚡ Speed &amp; Performance</h4>
+      <div class="desc">Stood up a monthly cross-functional S&amp;P program across login, sportsbook, casino, and native — turning a stalled effort into measurable, benchmarked improvement.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">LCP</div><div class="ov">+53%</div></div>
+        <div class="odd amber"><div class="ol">INP</div><div class="ov">+85%</div></div>
+        <div class="odd"><div class="ol">CLS</div><div class="ov">+33%</div></div>
+        <div class="odd"><div class="ol">Android login</div><div class="ov">-2-3s</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('sp')">Market info ⓘ</button>
+  </div>
+
+  <div class="market" id="mk-si">
+    <div class="market-head">
+      <div class="market-top"><span class="status live">Live</span><span class="when">BetMGM JV</span></div>
+      <h4>🎯 Strategic Initiatives</h4>
+      <div class="desc">Owned the BetMGM-dedicated roadmap and ran the senior leadership forum across eight strategic initiatives — reshaping it from status-reporting into a decision-driven forum.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">Initiatives</div><div class="ov">8</div></div>
+        <div class="odd"><div class="ol">Squads</div><div class="ov">~20</div></div>
+        <div class="odd"><div class="ol">Forum</div><div class="ov">Revamped</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('si')">Market info ⓘ</button>
+  </div>
+
+  <div class="market" id="mk-team">
+    <div class="market-head">
+      <div class="market-top"><span class="status live">Live</span><span class="when">New Jersey</span></div>
+      <h4>🏗️ US Engineering Team (NJ)</h4>
+      <div class="desc">We realized that localized engineering teams — focused on a single market — deliver more custom, market-focused work. So we stood up Entain's first US-based engineering teams, co-located with the BetMGM product team in New Jersey, and I built the relationships and on-site presence to make them effective.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">Squads</div><div class="ov">19→22</div></div>
+        <div class="odd"><div class="ol">US-based Engineers</div><div class="ov">12</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('team')">Market info ⓘ</button>
+  </div>
+
+  <div class="market" id="mk-ops">
+    <div class="market-head">
+      <div class="market-top"><span class="status live">Live</span><span class="when">Cross-functional</span></div>
+      <h4>🛠️ Operational Improvements</h4>
+      <div class="desc">A catch-all for the behind-the-scenes work: infrastructure delivery, compliance process, and the JV recharge/billing model — bringing structure and transparency across the board.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">Foundations</div><div class="ov">16 items</div></div>
+        <div class="odd"><div class="ol">Compliance</div><div class="ov">Dashboard</div></div>
+        <div class="odd"><div class="ol">Billing</div><div class="ov">Restructured</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('ops')">Market info ⓘ</button>
+  </div>
+
+  <!-- XPOINT -->
+  <div class="catbar"><div class="cicon"><img src="xpoint1.png" alt="" onerror="this.parentElement.textContent='📍'"></div><h3>Xpoint — Product &amp; Business Development</h3><span class="count">2022–25</span></div>
+
+  <div class="market" id="mk-0to1">
+    <div class="market-head">
+      <div class="market-top"><span class="status feat">Featured</span><span class="when">Senior Product Manager</span></div>
+      <h4>🚀 0→1 Product Launch</h4>
+      <div class="desc">Sole PM for a 20-person, 5-team engineering org. Took a geolocation compliance platform from zero customers to powering millions of transactions a day across 15+ states.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">To launch</div><div class="ov">3 mo</div></div>
+        <div class="odd"><div class="ol">States</div><div class="ov">0→15+</div></div>
+        <div class="odd"><div class="ol">Txns/day</div><div class="ov">1M+</div></div>
+        <div class="odd amber"><div class="ol">Innovation</div><div class="ov">Patent</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('0to1')">Market info ⓘ</button>
+  </div>
+
+  <div class="market" id="mk-bd">
+    <div class="market-head">
+      <div class="market-top"><span class="status settled">Settled</span><span class="when">Sr Manager, Business Development</span></div>
+      <h4>🤝 Business Development</h4>
+      <div class="desc">Moved into go-to-market leadership — driving adoption of new products across regulated gaming, sweepstakes, and social casino operators.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">GTM</div><div class="ov">New products</div></div>
+        <div class="odd"><div class="ol">Segments</div><div class="ov">3+</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('bd')">Market info ⓘ</button>
+  </div>
+
+  <!-- FANDUEL -->
+  <div class="catbar"><div class="cicon"><img src="fanduel1.png" alt="" onerror="this.parentElement.textContent='🏈'"></div><h3>FanDuel — Optimization → Migration → Fantasy</h3><span class="count">2019–22</span></div>
+
+  <div class="market" id="mk-conv">
+    <div class="market-head">
+      <div class="market-top"><span class="status settled">Settled</span><span class="when">Optimization &amp; Experimentation</span></div>
+      <h4>� Conversion Optimization</h4>
+      <div class="desc">Owned experimentation across Sportsbook &amp; Casino — A/B testing acquisition, onboarding, and conversion funnels where small wins meant millions.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">Conv. lift</div><div class="ov">+3%</div></div>
+        <div class="odd"><div class="ol">CAC</div><div class="ov">$200+</div></div>
+        <div class="odd"><div class="ol">Revenue</div><div class="ov">$M+</div></div>
+        <div class="odd amber"><div class="ol">Award</div><div class="ov">Trailblazer</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('conv')">Market info ⓘ</button>
+  </div>
+
+  <div class="market" id="mk-migration">
+    <div class="market-head">
+      <div class="market-top"><span class="status settled">Settled</span><span class="when">Operational Readiness · 2019–21</span></div>
+      <h4>🔄 Operational Readiness — Systems Migration</h4>
+      <div class="desc">Led impact analysis for migrations of the core Sportsbook product and Account &amp; Wallet services to in-house technology — 100% customer migration across five phased state rollouts.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">Migrated</div><div class="ov">100%</div></div>
+        <div class="odd"><div class="ol">Rollouts</div><div class="ov">5 states</div></div>
+        <div class="odd"><div class="ol">Scope</div><div class="ov">SB + Wallet</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('migration')">Market info ⓘ</button>
+  </div>
+
+  <div class="market" id="mk-analyst">
+    <div class="market-head">
+      <div class="market-top"><span class="status settled">Settled</span><span class="when">Business Analyst · 2019–21</span></div>
+      <h4>� Fantasy Sports — Business Analyst</h4>
+      <div class="desc">Started as a business analyst on mission-critical initiatives with executive visibility — building the analytical foundation and product instincts that shaped everything after. Founded TWEE, a tech diversity group.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">Domain</div><div class="ov">DFS</div></div>
+        <div class="odd"><div class="ol">Focus</div><div class="ov">Analytics</div></div>
+        <div class="odd amber"><div class="ol">Founded</div><div class="ov">TWEE</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('analyst')">Market info ⓘ</button>
+  </div>
+</div>
+
+<!-- ================= EDUCATION ================= -->
+<div class="view" id="v2">
+  <div class="vhead"><h2>Education</h2></div>
+  <div class="catbar"><div class="cicon"><img src="lehigh1.png" alt="" onerror="this.parentElement.textContent='🎓'"></div><h3>Lehigh University</h3><span class="count">B.S.</span></div>
+  <div class="market" id="mk-lehigh">
+    <div class="market-head">
+      <div class="market-top"><span class="status feat">Honors</span><span class="when">Bethlehem, PA</span></div>
+      <h4>🎓 Integrated Business &amp; Engineering (IBE) — Finance</h4>
+      <div class="desc">A combined engineering and business honors curriculum built around cross-functional product development — the exact intersection I've worked at ever since.</div>
+      <div class="odds">
+        <div class="odd amber"><div class="ol">Program</div><div class="ov">IBE Honors</div></div>
+        <div class="odd"><div class="ol">Scholarship</div><div class="ov">Founder's</div></div>
+      </div>
+    </div>
+    <button class="mkt-more" onclick="openModal('lehigh')">Market info ⓘ</button>
+  </div>
+</div>
+
+<!-- ================= SKILLS ================= -->
+<div class="view" id="v3">
+  <div class="vhead"><h2>Skills</h2></div>
+  <div class="catbar"><div class="cicon">🧭</div><h3>Product</h3><span class="count">4</span></div>
+  <div class="skilllist">
+    <div class="skillrow"><div class="sk-ic">🧩</div><div class="sk-mid"><h4>0-to-1 Product Development</h4><div class="sk-sub">Building from nothing to launch</div></div><div class="sk-odd"><div class="sv">95</div></div></div>
+    <div class="skillrow"><div class="sk-ic">♟️</div><div class="sk-mid"><h4>Product Strategy &amp; Vision</h4><div class="sk-sub">Where to play and why</div></div><div class="sk-odd"><div class="sv">94</div></div></div>
+    <div class="skillrow"><div class="sk-ic">🗺️</div><div class="sk-mid"><h4>Roadmap &amp; Prioritization</h4><div class="sk-sub">Ruthless focus on what matters</div></div><div class="sk-odd"><div class="sv">93</div></div></div>
+    <div class="skillrow"><div class="sk-ic">🔬</div><div class="sk-mid"><h4>Experimentation / A/B Testing</h4><div class="sk-sub">Qubit — test, learn, iterate</div></div><div class="sk-odd"><div class="sv">92</div></div></div>
+  </div>
+  <div class="catbar"><div class="cicon">📈</div><h3>Growth</h3><span class="count">3</span></div>
+  <div class="skilllist">
+    <div class="skillrow"><div class="sk-ic">🎯</div><div class="sk-mid"><h4>Funnel &amp; Conversion Optimization</h4><div class="sk-sub">Where small wins compound</div></div><div class="sk-odd"><div class="sv">94</div></div></div>
+    <div class="skillrow"><div class="sk-ic">🔁</div><div class="sk-mid"><h4>Activation &amp; Retention</h4><div class="sk-sub">Turning signups into value</div></div><div class="sk-odd"><div class="sv">88</div></div></div>
+    <div class="skillrow"><div class="sk-ic">📊</div><div class="sk-mid"><h4>Data-Driven Decisions</h4><div class="sk-sub">Run the test, don't win the argument</div></div><div class="sk-odd"><div class="sv">93</div></div></div>
+  </div>
+  <div class="catbar"><div class="cicon">⚖️</div><h3>Regulated Markets</h3><span class="count">3</span></div>
+  <div class="skilllist">
+    <div class="skillrow"><div class="sk-ic">✅</div><div class="sk-mid"><h4>Compliance &amp; Certification</h4><div class="sk-sub">GLI, state DGE, testing labs</div></div><div class="sk-odd"><div class="sv">90</div></div></div>
+    <div class="skillrow"><div class="sk-ic">🗽</div><div class="sk-mid"><h4>Multi-State / Jurisdiction Launch</h4><div class="sk-sub">Phased, compliant rollouts</div></div><div class="sk-odd"><div class="sv">92</div></div></div>
+    <div class="skillrow"><div class="sk-ic">📡</div><div class="sk-mid"><h4>Geolocation &amp; Player Protection</h4><div class="sk-sub">The regulated-markets niche</div></div><div class="sk-odd"><div class="sv">87</div></div></div>
+  </div>
+  <div class="catbar"><div class="cicon">🤝</div><h3>Leadership</h3><span class="count">3</span></div>
+  <div class="skilllist">
+    <div class="skillrow"><div class="sk-ic">🔗</div><div class="sk-mid"><h4>Cross-Functional Alignment</h4><div class="sk-sub">The connective tissue</div></div><div class="sk-odd"><div class="sv">95</div></div></div>
+    <div class="skillrow"><div class="sk-ic">🎙️</div><div class="sk-mid"><h4>Executive Stakeholder Management</h4><div class="sk-sub">Influence &amp; sentiment</div></div><div class="sk-odd"><div class="sv">92</div></div></div>
+    <div class="skillrow"><div class="sk-ic">🧭</div><div class="sk-mid"><h4>Structure from Ambiguity</h4><div class="sk-sub">My favorite starting point</div></div><div class="sk-odd"><div class="sv">96</div></div></div>
+  </div>
+  <div class="catbar"><div class="cicon">🛠️</div><h3>Tools &amp; AI</h3><span class="count">5</span></div>
+  <div class="skilllist">
+    <div class="skillrow"><div class="sk-ic">🤖</div><div class="sk-mid"><h4>AI-Assisted Building</h4><div class="sk-sub">This whole site was built with AI</div></div><div class="sk-odd"><div class="sv">93</div></div></div>
+    <div class="skillrow"><div class="sk-ic">📉</div><div class="sk-mid"><h4>Product Analytics</h4><div class="sk-sub">Quantum Metric · Google Analytics · AI-enabled analysis</div></div><div class="sk-odd"><div class="sv">91</div></div></div>
+    <div class="skillrow"><div class="sk-ic">🗄️</div><div class="sk-mid"><h4>SQL &amp; Data Querying</h4><div class="sk-sub">Pull my own data, answer my own questions</div></div><div class="sk-odd"><div class="sv">85</div></div></div>
+    <div class="skillrow"><div class="sk-ic">📗</div><div class="sk-mid"><h4>Excel &amp; Financial Modeling</h4><div class="sk-sub">3-day intensive — Blackstone Summer Analyst</div></div><div class="sk-odd"><div class="sv">90</div></div></div>
+    <div class="skillrow"><div class="sk-ic">🎫</div><div class="sk-mid"><h4>Jira / Roadmapping Tools</h4><div class="sk-sub">RAG tracking, delivery lifecycle</div></div><div class="sk-odd"><div class="sv">89</div></div></div>
+  </div>
+</div>
+
+<!-- ================= PROFILE ================= -->
+<div class="view" id="v4">
+  <div class="vhead"><h2>Player Profile</h2></div>
+  <div class="profile">
+    <div class="row">
+      <div class="avatar" id="profileAvatar"><img src="headshot.png" alt="Alli Rubin" onerror="this.parentElement.textContent='AR'"></div>
+      <div><h3>Alli Rubin</h3><div class="tagline">Product &amp; Growth Leader · US Gaming</div></div>
+    </div>
+    <p class="bio">I build and scale products in regulated, high-stakes markets. I turn ambiguity into roadmaps and roadmaps into measurable growth — from 0-to-1 launches to platforms serving millions of transactions a day. I love the intersection of product, technology, compliance, and commercial growth, and I genuinely find the dynamics of the gaming industry fascinating.</p>
+  </div>
+  <div class="chips">
+    <div class="pchip"><div class="emo">🏆</div><h5>Recognized early</h5><p>Young Leader Award nominee &amp; Quantum Metric Trailblazer — before 30.</p></div>
+    <div class="pchip"><div class="emo">🎲</div><h5>Industry-obsessed</h5><p>Genuinely fascinated by the product &amp; market dynamics of gaming.</p></div>
+    <div class="pchip"><div class="emo">🧩</div><h5>Drawn to hard problems</h5><p>The messier and more cross-functional, the more I want in.</p></div>
+    <div class="pchip"><div class="emo">⚡</div><h5>Fast-paced by nature</h5><p>Startup-to-scale, phased rollouts, peak-event deadlines.</p></div>
+  </div>
+  <div class="cta-box">
+    <h2>Ready to talk product?</h2>
+    <p>Open to product &amp; growth leadership roles in gaming and regulated markets.</p>
+    <div class="cta-row">
+      <a class="btn btn-a" href="mailto:allison.rubin@comcast.net?subject=Let's talk product">Contact Me</a>
+      <a class="btn btn-b" href="https://www.linkedin.com/in/ahrubin/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+
+  <!-- BUILD STORY -->
+  <div class="buildstory">
+    <div class="bstop"><span class="bsbadge">🤖 Built with AI</span><h3>The build story</h3></div>
+    <p>I built this site in a weekend, pairing with AI the whole way — from the sportsbook concept to the copy, the odds-styled UI, and every line of the code. No template, no website builder. Just an idea, a lot of prompting, and fast iteration.</p>
+    <p>That's kind of the point. The way I build products now is the way I built this: set the vision, move fast, use AI as leverage, and sweat the details until it feels right. This site is the artifact.</p>
+    <div class="bstack">
+      <span class="btag">Vibe-coded</span>
+      <span class="btag">Single HTML file</span>
+      <span class="btag">Zero dependencies</span>
+      <span class="btag">Weekend build</span>
+      <span class="btag">AI-paired</span>
+    </div>
+  </div>
+
+  <!-- CHANGELOG -->
+  <div class="changelog">
+    <h3>Release notes</h3>
+    <div class="clsub">Because good products ship, then keep shipping.</div>
+    <div class="clrow">
+      <div class="clver">v1.3</div><div class="cldot"></div>
+      <div class="clbody"><h5>Bet slip &amp; the Hire-Alli Parlay</h5><div class="cldate">Current</div><p>Every metric is now bettable — tap to build a parlay of reasons to hire me, then "Place Bet" to reach out. Featured Brands became clickable too.</p></div>
+    </div>
+    <div class="clrow">
+      <div class="clver">v1.2</div><div class="cldot"></div>
+      <div class="clbody"><h5>Skills stat sheet + live odds</h5><div class="cldate">Earlier build</div><p>Added the Skills tab, a Tools &amp; AI category, animated odds on load, this changelog, and the build story.</p></div>
+    </div>
+    <div class="clrow">
+      <div class="clver">v1.1</div><div class="cldot"></div>
+      <div class="clbody"><h5>Market info deep-dives</h5><div class="cldate">Earlier build</div><p>Every experience got a full "Market info" modal — context, what I did, and impact. Featured Brands and promos added up top.</p></div>
+    </div>
+    <div class="clrow">
+      <div class="clver">v1.0</div><div class="cldot"></div>
+      <div class="clbody"><h5>The Product Book launches</h5><div class="cldate">Weekend build</div><p>Core concept shipped: a resume reimagined as a sports-betting app. Top Events, Experience as markets, and the balance-style contact.</p></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- BET SLIP -->
+<button class="betfab" id="betFab" onclick="openSlip()">🧾 Bet Slip <span class="fabcount" id="fabCount">0</span></button>
+<div class="bsheet-bg" id="slipBg" onclick="closeSlip()"></div>
+<div class="betslip" id="betSlip">
+  <div class="bsl-head">
+    <div class="bsl-tt"><small>The Hire-Alli Parlay</small>Bet Slip</div>
+    <button class="bsl-x" onclick="closeSlip()" title="Collapse" aria-label="Collapse bet slip">⌄</button>
+  </div>
+  <div class="bsl-list" id="slipList"></div>
+  <div class="bsl-foot">
+    <div class="bsl-payout"><span class="pl">Legs</span><span class="pr" id="slipLegs">0</span></div>
+    <div class="bsl-payout"><span class="pl">Parlay odds</span><span class="pr" id="slipOdds">—</span></div>
+    <div class="bsl-payout big"><span class="pl">To win</span><span class="pr" id="slipWin">An unfair advantage</span></div>
+    <div class="bsl-actions">
+      <button class="bsl-clear" onclick="clearSlip()">Clear</button>
+      <button class="bsl-place" id="slipPlace" onclick="placeBet()" disabled>Place Bet</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="mco" id="mHead-co"></div><h3 id="mHead-title"></h3></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<footer>Built by Alli Rubin — designed to feel like the products I build. 🎯</footer>
+
+<script>
+function nav(i,el){
+  document.querySelectorAll('.view').forEach((v,j)=>v.classList.toggle('on',i===j));
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  if(el)el.classList.add('on');else document.querySelectorAll('.pill')[i].classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// From Top Events / Featured Brands → jump to the market's section and highlight it
+function goEvent(id){
+  var el=document.getElementById(id);
+  // Figure out which view the target lives in (Experience=1, Education=2, etc.)
+  var viewIdx=1;
+  if(el){var v=el.closest('.view');if(v){viewIdx=parseInt(v.id.replace('v',''),10)||1}}
+  nav(viewIdx,null);
+  setTimeout(function(){
+    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},1600)}
+  },120);
+}
+
+// Market info modal content
+var MK={
+  sp:{co:'Entain · Speed & Performance',title:'Turning a stalled effort into measurable impact',
+    odds:[['LCP','+53%'],['INP','+85%'],['CLS','+33%'],['Login','-2-3s']],
+    body:'<div class="lbl">Context</div><p>BetMGM\'s app was consistently flagged as worst-in-market for speed &amp; performance — the single biggest customer pain point in external benchmarking and with the board. Plenty of work was happening across teams, but it was fragmented and no one could show whether it was actually moving the needle.</p><div class="lbl">What I did</div><p>Stood up a monthly cross-functional Speed &amp; Performance program spanning four areas: login, sportsbook button responsiveness, casino game crashes &amp; loads, and native/hybrid. I translated technical Core Web Vitals into a business narrative leadership could act on, built a live benchmarked dashboard as a single source of truth, and pushed teams for demos and specific before/after data instead of vague status — tying every improvement back to a concrete release.</p><div class="lbl">Impact</div><ul><li>Casino web vitals: 53% better LCP, 85% better INP, 33% better CLS vs. baseline</li><li>Casino 2.0 lobby rewrite: 52% faster page loads, 96% less UI blocking</li><li>Login pod: 2–3 second reduction in Android login time</li><li>Native game overlay in progress to eliminate memory-driven crashes</li><li>Leadership finally had one decision-ready, benchmarked view of progress</li></ul>'},
+  si:{co:'Entain · Strategic Initiatives',title:'From status-reporting to a decision-driven forum',
+    odds:[['Initiatives','8'],['Squads','~20'],['Forum','Revamped']],
+    body:'<div class="lbl">Context</div><p>The Strategic Initiatives Forum is the senior leadership decision body governing eight cross-functional initiatives between Entain and BetMGM — compliance, personalization, native/hybrid, login, new markets, trading, CRM, and speed &amp; performance. It had drifted into status-reporting rather than driving the decisions and escalations it existed for.</p><div class="lbl">What I did</div><p>Owned the BetMGM-dedicated roadmap and reshaped the forum end-to-end: moved routine status into a pre-read appendix and refocused the live meeting on escalations, cross-pillar alignment, and the forward-looking strategic questions leadership actually needed to weigh in on. Ran the prep, agendas, pre-reads, and stakeholder alignment across executives at both companies — and prepped the deep dives on each initiative.</p><div class="lbl">Impact</div><p>A forum that drives decisions instead of narrating status, clearer ownership across all eight initiatives, and a dedicated roadmap spanning ~20 squads kept aligned across a complex 50/50 joint venture.</p>'},
+  team:{co:'Entain · US Engineering Team',title:'Standing up market-focused, co-located US teams',
+    odds:[['Squads','19→22'],['US-based Engineers','12']],
+    body:'<div class="lbl">Context</div><p>Most of Entain\'s engineering supporting BetMGM sat in globally distributed teams. We recognized that localized engineering teams — dedicated to a single market — deliver more custom, market-focused work, and that co-locating them with the BetMGM product team in the US would tighten collaboration and speed. So for the first time, Entain stood up US-based engineering teams closer to the business.</p><div class="lbl">What I did</div><p>Worked across Entain and BetMGM leadership to grow the dedicated roadmap from 19 toward 22 squads, mapping people and work to what was pod-ready versus still in discovery. Served as the on-site relationship manager and point of contact in the NJ area — co-located with the BetMGM product team, building trust in person, onboarding the new US-based engineers, and removing delivery obstacles for distributed global teams.</p><div class="lbl">Impact</div><p>12 new US-based engineers hired and embedded alongside the BetMGM product team — Entain\'s first market-focused US engineering presence — delivering more custom, market-specific work with stronger in-person relationships between the two companies.</p>'},
+  ops:{co:'Entain · Operational Improvements',title:'Structure &amp; transparency behind the scenes',
+    odds:[['Foundations','16 items'],['Compliance','Dashboard'],['Billing','Restructured']],
+    body:'<div class="lbl">Foundations / Infrastructure</div><p>Brought structure to a 16-initiative cross-pillar infrastructure portfolio (data centers, migrations, disaster recovery, environment stability) spanning multiple engineering pillars. Established agreed priorities, mapped cross-pillar dependencies, built Jira-based RAG tracking, and aligned the work to the standard delivery lifecycle — moving it from reactive to predictable.</p><div class="lbl">Compliance Process</div><p>Led improvement of the regulatory change-request process between the two JV partners — designing a more transparent intake, proposing SLAs, and building a Jira dashboard for real-time visibility into every compliance initiative benefiting BetMGM.</p><div class="lbl">Commercial / Billing</div><p>Partnered on the JV recharge model — moving toward dedicated-team billing and clarifying development versus maintenance cost allocation, so the commercial relationship between the partners stayed clean and defensible.</p>'},
+  '0to1':{co:'Xpoint · Senior Product Manager',title:'Building a regulated product from zero',
+    odds:[['To launch','3 mo'],['States','0→15+'],['Txns/day','1M+'],['Innovation','Patent']],
+    body:'<div class="lbl">Context</div><p>A geolocation-compliance startup built to break a market monopoly — with zero live customers and zero transactions when I joined. I was the sole product manager for a 20-person engineering organization across five scrum teams, owning the product end-to-end across product, compliance, and commercial.</p><div class="lbl">What I did</div><p>Secured GLI certification and NJ DGE approval, supported multiple state regulators, ran extensive field testing, and translated dense regulatory requirements into scalable product capabilities. Prioritized ruthlessly across five teams to get to market fast without compromising compliance.</p><div class="lbl">Impact</div><ul><li>First customer live within 3 months</li><li>Led bet365\'s full US migration ahead of the Super Bowl</li><li>Scaled 0→15+ states at 1M+ transactions/day</li><li>Shipped patent-pending "Trust Mode" — better UX, lower operator costs</li></ul>'},
+  bd:{co:'Xpoint · Business Development',title:'Go-to-market across regulated segments',
+    odds:[['GTM','New products'],['Segments','3+']],
+    body:'<div class="lbl">What I did</div><p>Moved into go-to-market leadership — owning strategy for new products and features across regulated gaming, sweepstakes, and social casino operators. Ran technical product demonstrations and integration workshops, synthesized customer feedback into roadmap recommendations, and built relationships with operators and platform providers.</p><div class="lbl">Why it matters</div><p>Rounded out the product skill set with the commercial side — understanding not just how to build a product, but how to sell it and drive adoption.</p>'},
+  analyst:{co:'FanDuel · Business Analyst',title:'Where it started — fantasy sports',
+    odds:[['Domain','DFS'],['Focus','Analytics'],['Founded','TWEE']],
+    body:'<div class="lbl">Context</div><p>Started at FanDuel as a Business Analyst, quickly becoming a trusted contributor on mission-critical initiatives with executive visibility. This is where the analytical foundation and product instincts that shaped everything after came from.</p><div class="lbl">What I did</div><ul><li>Distilled complex engineering information into simple guidance for non-technical stakeholders</li><li>Worked on the Fantasy agile team, including scoping requirements for the season-long contest program</li><li>Documented and improved the Casino product\'s pending transaction process</li><li>Identified and implemented process improvements across the business</li></ul><div class="lbl">Beyond the role</div><p>Founded and led <strong>Tech Women Enabling Everyone (TWEE)</strong> — a group supporting diversity across the tech industry, both internally at FanDuel and externally with partners.</p>'},
+  migration:{co:'FanDuel · Operational Readiness',title:'System migrations — Sportsbook &amp; Wallet',
+    odds:[['Migrated','100%'],['Rollouts','5 states'],['Scope','SB + Wallet']],
+    body:'<div class="lbl">Context</div><p>Migrate the core Sportsbook product and Account &amp; Wallet services onto in-house technology across multiple states — without disrupting live players.</p><div class="lbl">What I did</div><ul><li>Led impact analysis for system migrations across both the core Sportsbook product and Account &amp; Wallet services, designing and refining processes based on learnings</li><li>Built deep relationships with key Sportsbook migration stakeholders, ensuring open communication and transparency across a broad group</li><li>Collaborated cross-functionally to ensure operational preparedness for Sportsbook launches and migrations</li></ul><div class="lbl">Impact</div><p>100% customer migration delivered across five phased state rollouts — a mission-critical, executive-visibility initiative that became the foundation for the optimization work that followed.</p>'},
+  conv:{co:'FanDuel · Optimization & Experimentation',title:'Conversion optimization worth millions',
+    odds:[['Conv. lift','+3%'],['CAC','$200+'],['Revenue','$M+'],['Award','Trailblazer']],
+    body:'<div class="lbl">Context</div><p>As Product Manager, I owned experimentation and optimization across Casino and Retail Sportsbook. With customer acquisition costs north of $200 per user, every point of onboarding conversion carried enormous revenue weight.</p><div class="lbl">What I did</div><ul><li>Designed and executed experiments against controls to test user impact of product variations</li><li>Led optimization efforts using Quantum Metric analysis, including opportunity identification — focusing on the KYC and registration flow</li><li>Created processes to better involve and inform stakeholders in experimentation initiatives and results</li><li>Researched best practices from top native apps and industry competitors to keep experimentation relevant</li></ul><div class="lbl">Impact</div><p>Delivered a 3%+ conversion uplift — millions in incremental annual revenue — and won Quantum Metric\'s Customer Centric Trailblazer award.</p>'},
+  lehigh:{co:'Lehigh University',title:'Integrated Business & Engineering (IBE) Honors',
+    odds:[['Program','IBE Honors'],['Credits','136 / 4yr'],['Min GPA','3.25+'],['Scholarship','Founder\'s']],
+    body:'<div class="lbl">The program</div><p>IBE is a selective AACSB-accredited honors program that awards a single combined degree in business and engineering — 136 credits in four years, with a minimum 3.25 GPA to stay in. Instead of taking business and engineering as separate tracks, IBE students learn to work at the intersection: coursework is built around product development and entrepreneurship, addressing the full spectrum of issues across both disciplines rather than treating them as separate worlds.</p><div class="lbl">Why it matters</div><p>The whole point of IBE is a high-level perspective on how business and engineering fit together — exactly the intersection I\'ve worked at my entire career. It trains you to lead in industrial R&amp;D, high-tech ventures, and innovative technology by being fluent in both the commercial and technical sides at once.</p><div class="lbl">The through-line</div><p>This is where my specialty started: sitting between product, engineering, and commercial and translating fluently across all three. Every role since — 0-to-1 product at Xpoint, systems migrations and optimization at FanDuel, and the S&amp;P and strategic initiatives work at Entain — has been that same blend of business and engineering that IBE was built to teach. Founder\'s Scholarship recipient.</p>'}
+};
+function openModal(k){
+  var m=MK[k];if(!m)return;
+  document.getElementById('mHead-co').textContent=m.co;
+  document.getElementById('mHead-title').innerHTML=m.title;
+  var oddsHtml='<div class="odds">'+m.odds.map(function(o,i){return '<div class="odd'+(i%2?'':' amber')+'"><div class="ol">'+o[0]+'</div><div class="ov">'+o[1]+'</div></div>'}).join('')+'</div>';
+  document.getElementById('mBody').innerHTML=oddsHtml+m.body;
+  document.getElementById('modalBg').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function openImg(src,caption){
+  document.getElementById('mHead-co').textContent='Recognition';
+  document.getElementById('mHead-title').textContent=caption;
+  document.getElementById('mBody').innerHTML='<img src="'+src+'" alt="'+caption+'" style="width:100%;border-radius:10px;display:block">';
+  document.getElementById('modalBg').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('on');document.body.style.overflow=''}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+// Promo carousel dots
+var promos=document.getElementById('promos');
+promos.addEventListener('scroll',function(){
+  var i=Math.round(promos.scrollLeft/(promos.scrollWidth/3));
+  document.querySelectorAll('.pdot').forEach(function(d,j){d.classList.toggle('on',j===i)});
+});
+
+// ===== Live odds animation: count up from 0, flash green on settle =====
+function animateOddsIn(root){
+  if(!root||root.dataset.animated)return;
+  root.dataset.animated='1';
+  var vals=root.querySelectorAll('.eov,.ov,.sv');
+  vals.forEach(function(el,idx){
+    var finalText=el.textContent.trim();
+    var tile=el.closest('.odd,.evodd,.sk-odd');
+    var m=finalText.match(/^(\D*?)(-?\d[\d,]*)(.*)$/);
+    var delay=180+idx*45;
+    if(m){
+      var prefix=m[1],target=parseFloat(m[2].replace(/,/g,'')),suffix=m[3];
+      el.textContent=prefix+'0'+suffix;
+      setTimeout(function(){
+        var start=null,dur=650;
+        function step(ts){
+          if(!start)start=ts;
+          var p=Math.min((ts-start)/dur,1);
+          el.textContent=prefix+Math.round(target*p).toLocaleString()+suffix;
+          if(p<1){requestAnimationFrame(step)}else{el.textContent=finalText}
+        }
+        requestAnimationFrame(step);
+        if(tile){tile.classList.add('flashup');setTimeout(function(){tile.classList.remove('flashup')},700)}
+      },delay);
+    }else{
+      el.style.opacity='0';el.style.transition='opacity .4s';
+      setTimeout(function(){
+        el.style.opacity='1';
+        if(tile){tile.classList.add('flashup');setTimeout(function(){tile.classList.remove('flashup')},700)}
+      },delay);
+    }
+  });
+}
+// Animate the visible view on load
+window.addEventListener('load',function(){animateOddsIn(document.getElementById('v0'))});
+// Re-run for each view the first time it's opened
+var _nav=nav;
+nav=function(i,el){_nav(i,el);animateOddsIn(document.getElementById('v'+i))};
+
+// ===================== BET SLIP =====================
+// One-line "why hire me" for each metric, keyed by marketId|label
+var WHY={
+  'mk-sp|LCP':'Turned the app\'s #1 customer complaint into a 53% speed gain — I fix what actually hurts users.',
+  'mk-sp|INP':'Made taps 85% more responsive — I sweat the details users feel but can\'t name.',
+  'mk-sp|CLS':'33% less layout shift — I care about the polish that separates good apps from great ones.',
+  'mk-sp|Android login':'Cut 2–3 seconds off login — I know friction at the front door costs you customers.',
+  'mk-si|Initiatives':'Ran the leadership forum across 8 strategic initiatives — I operate at the exec-alignment level.',
+  'mk-si|Squads':'Kept ~20 squads pointed at the same goals — I bring order to complexity.',
+  'mk-si|Forum':'Turned a status meeting into a decision-making forum — I make leadership time count.',
+  'mk-team|Squads':'Scaled delivery from 19 to 22 squads — I grow orgs without losing alignment.',
+  'mk-team|US-based Engineers':'Helped stand up 12 US-based engineers next to the business — I build teams closer to the customer.',
+  'mk-ops|Foundations':'Brought structure to a 16-item infrastructure portfolio — I make messy cross-team work predictable.',
+  'mk-ops|Compliance':'Built real-time compliance visibility between two partners — I create transparency where there was none.',
+  'mk-ops|Billing':'Restructured the JV billing model — I understand the commercial mechanics, not just the product.',
+  'mk-0to1|To launch':'First customer live in 3 months — I move fast without cutting corners.',
+  'mk-0to1|States':'Scaled from 0 to 15+ states — I take products from zero to real scale.',
+  'mk-0to1|Txns/day':'Powered 1M+ transactions a day — I build things that hold up under real load.',
+  'mk-0to1|Innovation':'Shipped a patent-pending feature — I innovate, not just execute.',
+  'mk-bd|GTM':'Led go-to-market for new products — I can sell what I build, not just ship it.',
+  'mk-bd|Segments':'Drove adoption across 3+ operator segments — I understand diverse customers and markets.',
+  'mk-conv|Conv. lift':'A 3% conversion lift worth millions — I find growth where it actually compounds.',
+  'mk-conv|CAC':'Optimized funnels where every user cost $200+ — I respect the economics of growth.',
+  'mk-conv|Revenue':'Drove millions in incremental revenue — I tie product work to the bottom line.',
+  'mk-conv|Award':'Won the Customer Centric Trailblazer award — my work is recognized industry-wide.',
+  'mk-migration|Migrated':'100% customer migration with zero disruption — I deliver high-stakes work cleanly.',
+  'mk-migration|Rollouts':'Ran 5 phased state rollouts — I manage complex, regulated launches.',
+  'mk-migration|Scope':'Owned migration of Sportsbook + Wallet — I handle mission-critical systems.',
+  'mk-analyst|Domain':'Cut my teeth in daily fantasy — I\'ve known this industry from the ground up.',
+  'mk-analyst|Focus':'Started in analytics — data instincts are in my foundation.',
+  'mk-analyst|Founded':'Founded a tech diversity group — I lead beyond my job description.',
+  'mk-lehigh|Program':'Combined business + engineering honors degree — I\'ve always lived at that intersection.',
+  'mk-lehigh|Credits':'136 credits in 4 years — I take on heavy loads and deliver.',
+  'mk-lehigh|Min GPA':'Held an honors GPA in a demanding program — I perform under pressure.',
+  'mk-lehigh|Scholarship':'Founder\'s Scholarship recipient — recognized for potential from day one.'
+};
+var slip=[]; // {key,market,label,val,why}
+function mkName(mkId){
+  var m=document.getElementById(mkId);
+  if(!m)return '';
+  var h=m.querySelector('h4');
+  return h?h.textContent.replace(/^[^\w]+/,'').trim():'';
+}
+function initBettable(){
+  document.querySelectorAll('.market .odd').forEach(function(odd){
+    var mk=odd.closest('.market');if(!mk||!mk.id)return;
+    var label=(odd.querySelector('.ol')||{}).textContent||'';
+    var key=mk.id+'|'+label.trim();
+    if(!WHY[key])return; // only wire metrics we've written a reason for
+    odd.classList.add('bettable');
+    odd.dataset.key=key;
+    odd.addEventListener('click',function(){toggleLeg(key,mk.id,label.trim(),(odd.querySelector('.ov')||{}).textContent||'',odd)});
+  });
+}
+function toggleLeg(key,mkId,label,val,el){
+  var idx=slip.findIndex(function(l){return l.key===key});
+  if(idx>-1){slip.splice(idx,1);if(el)el.classList.remove('picked')}
+  else{slip.push({key:key,market:mkName(mkId),label:label,val:val.trim(),why:WHY[key]});if(el)el.classList.add('picked')}
+  renderSlip();
+  if(idx===-1)openSlip();
+}
+function syncPicked(){
+  document.querySelectorAll('.odd.bettable').forEach(function(o){
+    o.classList.toggle('picked',slip.some(function(l){return l.key===o.dataset.key}))
+  });
+}
+function renderSlip(){
+  var n=slip.length;
+  document.getElementById('fabCount').textContent=n;
+  document.getElementById('slipLegs').textContent=n;
+  document.getElementById('betFab').classList.toggle('show',n>0);
+  document.getElementById('slipPlace').disabled=n===0;
+  var odds=n?'+'+Math.round((Math.pow(1.85,n)-1)*100).toLocaleString():'—';
+  document.getElementById('slipOdds').textContent=odds;
+  var list=document.getElementById('slipList');
+  if(!n){list.innerHTML='<div class="bsl-empty"><span class="be">🧾</span>Tap any green metric to add it to your parlay. Build the case, then place your bet.</div>';return}
+  list.innerHTML=slip.map(function(l){
+    return '<div class="bsl-leg"><div class="bsl-legmid"><div class="bsl-mk">'+l.market+'</div><div class="bsl-pick">'+l.label+' <span class="pv">'+l.val+'</span></div><div class="bsl-why">'+l.why+'</div></div><button class="bsl-rm" onclick="removeLeg(\''+l.key.replace(/'/g,"\\'")+'\')">✕</button></div>'
+  }).join('');
+}
+function removeLeg(key){
+  slip=slip.filter(function(l){return l.key!==key});
+  syncPicked();renderSlip();
+}
+function clearSlip(){slip=[];syncPicked();renderSlip();}
+function openSlip(){document.getElementById('betSlip').classList.add('on');document.getElementById('slipBg').classList.add('on');}
+function closeSlip(){document.getElementById('betSlip').classList.remove('on');document.getElementById('slipBg').classList.remove('on');}
+function placeBet(){
+  if(!slip.length)return;
+  var lines=slip.map(function(l,i){return (i+1)+'. '+l.market+' — '+l.label+' ('+l.val+'): '+l.why});
+  var body='I just built a parlay on your Product Book and I want to place my bet.\n\nMy picks:\n'+lines.join('\n')+'\n\nParlay odds: '+document.getElementById('slipOdds').textContent+'\nTo win: an unfair advantage.\n\nLet\'s talk —\n';
+  window.location.href='mailto:allison.rubin@comcast.net?subject='+encodeURIComponent('I\'m placing my bet on Alli ('+slip.length+'-leg parlay)')+'&body='+encodeURIComponent(body);
+}
+initBettable();
+renderSlip();
+</script>
+</body>
+</html>
